@@ -1,0 +1,8 @@
+{
+	"name": "xmpp-cpp-server",
+	"version-string": "0.1.0",
+	"dependencies": [
+		"asio",
+		"openssl"
+	]
+}

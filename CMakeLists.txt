@@ -1,0 +1,44 @@
+cmake_minimum_required(VERSION 3.20)
+project(xmpp_cpp_server LANGUAGES CXX)
+
+# Auto-detect vcpkg if VCPKG_ROOT environment variable is set
+if(DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+        CACHE STRING "vcpkg toolchain file")
+endif()
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find Packages - vcpkg provides standard CMake target configs
+find_package(asio CONFIG REQUIRED)
+find_package(OpenSSL REQUIRED)
+
+# Append cmake directory to module path
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+
+# Allow user to pass custom path on CLI: cmake -B build -DUSER_MODULES_DIR="/path/to/my_modules"
+set(USER_MODULES_DIR "" CACHE PATH "Directory containing custom XMPP user modules")
+find_package(UserModules QUIET)
+
+# Include discovered modules into the build
+if(UserModules_FOUND)
+    message(STATUS "Integrating User Modules:")
+    foreach(MODULE_DIR IN LISTS USER_MODULE_DIRS)
+        get_filename_component(DIR_NAME ${MODULE_DIR} NAME)
+        message(STATUS "  -> Adding module subdirectory: ${DIR_NAME}")
+
+        # Add module directory with a unique binary build path
+        add_subdirectory(${MODULE_DIR} ${CMAKE_BINARY_DIR}/external_modules/${DIR_NAME})
+    endforeach()
+endif()
+
+# Executable Target
+add_executable(xmpp_cpp_server apps/main.cpp)
+target_link_libraries(xmpp_cpp_server PRIVATE
+)
+
+# If modules produce targets registered via xmpp_register_user_module
+if(USER_MODULE_TARGETS)
+    target_link_libraries(xmpp_cpp_server PRIVATE ${USER_MODULE_TARGETS})
+endif()
