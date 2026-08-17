@@ -44,6 +44,10 @@ build/
 Build/
 build-*/
 
+# IDE directories
+.idea/
+.vscode/
+
 # CMake generated files
 CMakeFiles/
 CMakeCache.txt
@@ -63,6 +67,10 @@ vcpkg_installed/
 
 # debug information files
 *.dwo
+
+# SSL certs
+*.crt
+*.key
 
 # test output & cache
 Testing/
